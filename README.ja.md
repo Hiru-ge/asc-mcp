@@ -35,9 +35,14 @@ claude mcp add app-store-connect \
 - レビュー: 取得（並び順・国・星評価でフィルタ）とデベロッパー返信
 - ASO分析: キーワード検索順位（認証不要）、Analytics Reports、売上レポート
 - 診断: クラッシュ・ハングのログ、起動時間などのパフォーマンス指標
-
-- サブスクリプション、オファーコード、Webhook、アプリ内イベント、Game Center（達成項目とリーダーボード）
-- Xcode Cloud、証明書とプロビジョニング、ユーザー管理、財務レポート
+- サブスクリプション: グループ、ローカライズ、価格、配信国、各種オファー、オファーコード、審査提出
+- アプリ内イベント: 作成、ローカライズ、画像と動画のアップロード、削除
+- Game Center: 達成項目とリーダーボードの作成、バージョン、ローカライズ、画像
+- Xcode Cloud: ワークフロー、ビルドの開始、成果物、テスト結果
+- Webhook: 作成、更新、削除、テスト送信、再送
+- 証明書とプロビジョニング: Bundle ID、証明書、デバイス、プロファイル
+- ユーザー管理: 招待、権限変更、削除
+- 財務レポート: 地域と月を指定した取得
 
 アプリの新規登録、Appのプライバシーの回答、審査のメッセージ、契約と税務と銀行口座は、APIが提供していないため対象外。
 
@@ -72,6 +77,16 @@ claude mcp add app-store-connect \
 | `ASC_VENDOR_NUMBER` | 任意 | 売上レポート用。Payments and Financial Reports ページに表示される数字 |
 
 ソースから動かす場合は、クローンして `npm install && npm run build` を実行し、コマンドを `node /path/to/asc-mcp/dist/index.js` に置き換える。
+
+## ツール数を絞る（任意）
+
+設定しなくても318ツール全部が使える。ツール数に上限があるクライアントや、コンテキストを節約したい場合は、環境変数 `ASC_TOOLSETS` に読み込む分野をカンマ区切りで指定する。
+
+```
+ASC_TOOLSETS=release,testflight,reviews,analytics
+```
+
+指定できる分野は `release` `testflight` `reviews` `analytics` `monetization` `marketing` `game-center` `xcode-cloud` `webhooks` `provisioning` `users`。
 
 ## セキュリティ上の注意
 

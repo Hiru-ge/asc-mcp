@@ -4,6 +4,7 @@ import { z, type ZodTypeAny } from "zod";
 import { deleteRequest, formatToolError, getCsv, getJson, sendJson, uploadAsset, type UploadOperation } from "../client.js";
 import { limitField, nextUrlField } from "../schemas/common.js";
 import { buildListPath } from "../services/list.js";
+import type { Toolset } from "../toolsets.js";
 import type { JsonApiResource } from "../types.js";
 import { flattenResource, textResult } from "./shared.js";
 
@@ -15,6 +16,8 @@ export interface ValueType {
 
 export interface Operation {
   name: string;
+  group: Toolset;
+  description: string;
   method: "GET" | "POST" | "PATCH" | "DELETE";
   path: string;
   destructive: boolean;
@@ -65,9 +68,12 @@ function toZod(value: ValueType): ZodTypeAny {
 
 const relationshipParam = (name: string, many: boolean) => `${name}${many ? "Ids" : "Id"}`;
 
+/** リソース名をcamelCaseから単語区切りにする。 */
+const words = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+
 function inputShape(op: Operation): Record<string, ZodTypeAny> {
   const shape: Record<string, ZodTypeAny> = {};
-  if (op.idParam) shape[op.idParam] = z.string().min(1);
+  if (op.idParam) shape[op.idParam] = z.string().min(1).describe(`The ${words(op.idParam.slice(0, -2))} ID.`);
 
   if (op.method === "GET") {
     if (op.paged) {
@@ -86,8 +92,8 @@ function inputShape(op: Operation): Record<string, ZodTypeAny> {
 
   if (op.linkage) {
     const id = z.string().min(1);
-    if (op.linkage.many) shape.ids = z.array(id).min(1).describe(`${op.linkage.type} IDs`);
-    else shape.id = id.describe(`${op.linkage.type} ID`);
+    if (op.linkage.many) shape.ids = z.array(id).min(1).describe(`The ${words(op.linkage.type)} IDs.`);
+    else shape.id = id.describe(`The ${words(op.linkage.type)} ID.`);
     return shape;
   }
 
@@ -97,7 +103,7 @@ function inputShape(op: Operation): Record<string, ZodTypeAny> {
   }
   for (const [name, rel] of Object.entries(op.relationships ?? {})) {
     const field = rel.many ? z.array(z.string().min(1)) : z.string().min(1);
-    shape[relationshipParam(name, rel.many)] = (rel.required ? field : field.optional()).describe(`${rel.type} ID`);
+    shape[relationshipParam(name, rel.many)] = (rel.required ? field : field.optional()).describe(`The ${words(rel.type)} ID${rel.many ? "s" : ""}.`);
   }
   if (op.hasIncluded) {
     shape.included = z
@@ -110,7 +116,7 @@ function inputShape(op: Operation): Record<string, ZodTypeAny> {
 }
 
 function describe(op: Operation): string {
-  const lines = [`${op.method} ${op.path} (App Store Connect API).`];
+  const lines = [op.description];
   if (op.destructive) lines.push("Changes live data, submits, grants access, or deletes. Confirm with the user first.");
   return lines.join(" ");
 }

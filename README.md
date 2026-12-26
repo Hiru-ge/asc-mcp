@@ -35,9 +35,14 @@ Apple has no official MCP server for App Store Connect. This one covers the whol
 - Reviews: fetch (filter by sort, country, rating) and post developer replies
 - ASO analysis: keyword search ranking (no auth needed), Analytics Reports, sales reports
 - Diagnostics: crash and hang logs, launch time and power metrics
-
-- Subscriptions, offer codes, webhooks, in-app events, Game Center (achievements and leaderboards)
-- Xcode Cloud, certificates and provisioning, user management, finance reports
+- Subscriptions: groups, localizations, prices, availability, offers, offer codes, submission
+- In-app events: create, localize, upload images and videos, delete
+- Game Center: create achievements and leaderboards, versions, localizations, images
+- Xcode Cloud: workflows, start builds, artifacts, test results
+- Webhooks: create, update, delete, ping, redeliver
+- Certificates and provisioning: bundle IDs, certificates, devices, profiles
+- User management: invite, change roles, remove
+- Finance reports: fetch by region and month
 
 Creating new apps, App Privacy answers, App Review messages, and agreements, tax, and banking are not available in the API.
 
@@ -72,6 +77,16 @@ The newer tools are defined one per line in `scripts/operations.txt` and generat
 | `ASC_VENDOR_NUMBER` | no | For sales reports. The number shown on the Payments and Financial Reports page |
 
 To run from source, clone the repo, run `npm install && npm run build`, and use `node /path/to/asc-mcp/dist/index.js` as the command.
+
+## Limiting tools (optional)
+
+All 318 tools are available without any setup. If your client caps the number of tools, or you want to save context, list the areas to load in `ASC_TOOLSETS`.
+
+```
+ASC_TOOLSETS=release,testflight,reviews,analytics
+```
+
+Available areas: `release`, `testflight`, `reviews`, `analytics`, `monetization`, `marketing`, `game-center`, `xcode-cloud`, `webhooks`, `provisioning`, `users`.
 
 ## Security
 

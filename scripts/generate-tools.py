@@ -42,10 +42,16 @@ def request_data(op):
     return schema, resolve(schema["properties"]["data"])
 
 
-operations, errors = [], []
+operations, errors, group = [], [], None
 for line in (ROOT / "scripts/operations.txt").read_text().splitlines():
     if not line.strip() or line.startswith("#"):
         continue
+    if line.startswith("@group "):
+        group = line.split()[1]
+        continue
+    line, _, description = line.partition(" # ")
+    if not description:
+        errors.append(f"説明がありません: {line}")
     name, method, path, *flags = line.split()
     flags = flags[0] if flags else ""
     op = spec["paths"].get(path, {}).get(method.lower())
@@ -55,6 +61,8 @@ for line in (ROOT / "scripts/operations.txt").read_text().splitlines():
         continue
     entry = {
         "name": f"asc_{name}",
+        "group": group,
+        "description": description,
         "method": method,
         "path": path,
         "destructive": "d" in flags,

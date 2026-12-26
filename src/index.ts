@@ -39,6 +39,7 @@ import { registerNominationTools } from "./tools/nominations.js";
 import { registerFinanceReportTool } from "./tools/finance-report.js";
 import { registerOperations } from "./tools/generic.js";
 import { operations } from "./tools/generated/operations.js";
+import { enabledToolsets, type Toolset } from "./toolsets.js";
 
 const require = createRequire(import.meta.url);
 const { version } = require("../package.json") as { version: string };
@@ -48,33 +49,57 @@ const server = new McpServer({
   version,
 });
 
+// どのツールセットでも、アプリとビルドのIDを調べる手段は必要になる
 registerListAppsTool(server);
-registerListCustomerReviewsTool(server);
-registerReplyToReviewTool(server);
 registerListBuildsTool(server);
-registerListAppStoreVersionsTool(server);
-registerGetSalesReportTool(server);
-registerSearchRankingTool(server);
-registerRequestAnalyticsReportsTool(server);
-registerListAnalyticsReportsTool(server);
-registerGetAnalyticsReportDataTool(server);
-registerCreateAppStoreVersionTool(server);
-registerCreateVersionLocalizationTool(server);
-registerListVersionLocalizationsTool(server);
-registerUpdateVersionLocalizationTool(server);
-registerListAppInfoLocalizationsTool(server);
-registerUpdateAppInfoLocalizationTool(server);
-registerSetVersionBuildTool(server);
-registerReviewSubmissionTools(server);
-registerScreenshotTools(server);
-registerReleaseTools(server);
-registerTestFlightTools(server);
-registerProductPageTools(server);
-registerDiagnosticTools(server);
-registerInAppPurchaseTools(server);
-registerNominationTools(server);
-registerFinanceReportTool(server);
-registerOperations(server, operations);
+
+const registrars: Partial<Record<Toolset, Array<(server: McpServer) => void>>> = {
+  release: [
+    registerListAppStoreVersionsTool,
+    registerCreateAppStoreVersionTool,
+    registerCreateVersionLocalizationTool,
+    registerListVersionLocalizationsTool,
+    registerUpdateVersionLocalizationTool,
+    registerListAppInfoLocalizationsTool,
+    registerUpdateAppInfoLocalizationTool,
+    registerSetVersionBuildTool,
+    registerReviewSubmissionTools,
+    registerScreenshotTools,
+    registerReleaseTools,
+  ],
+  testflight: [
+    registerTestFlightTools,
+  ],
+  reviews: [
+    registerListCustomerReviewsTool,
+    registerReplyToReviewTool,
+  ],
+  analytics: [
+    registerGetSalesReportTool,
+    registerSearchRankingTool,
+    registerRequestAnalyticsReportsTool,
+    registerListAnalyticsReportsTool,
+    registerGetAnalyticsReportDataTool,
+    registerDiagnosticTools,
+    registerFinanceReportTool,
+  ],
+  monetization: [
+    registerInAppPurchaseTools,
+  ],
+  marketing: [
+    registerProductPageTools,
+    registerNominationTools,
+  ],
+};
+
+const toolsets = enabledToolsets();
+for (const toolset of toolsets) {
+  for (const register of registrars[toolset] ?? []) register(server);
+}
+registerOperations(
+  server,
+  operations.filter((operation) => toolsets.has(operation.group))
+);
 
 async function main(): Promise<void> {
   const transport = new StdioServerTransport();

@@ -1,262 +1,255 @@
-# tool_name  METHOD  path  [flags: d=destructive, u=file upload]
-# review submissions
-list_review_submissions GET /v1/apps/{id}/reviewSubmissions
-list_review_submission_items GET /v1/reviewSubmissions/{id}/items
-update_review_submission PATCH /v1/reviewSubmissions/{id} d
-update_review_submission_item PATCH /v1/reviewSubmissionItems/{id} d
-delete_review_submission_item DELETE /v1/reviewSubmissionItems/{id} d
-create_review_submission POST /v1/reviewSubmissions
-create_review_submission_item POST /v1/reviewSubmissionItems d
-# app info, categories, age rating, encryption
-list_app_infos GET /v1/apps/{id}/appInfos
-update_app_info_categories PATCH /v1/appInfos/{id}
-list_app_categories GET /v1/appCategories
-get_age_rating_declaration GET /v1/appInfos/{id}/ageRatingDeclaration
-update_age_rating_declaration PATCH /v1/ageRatingDeclarations/{id}
-create_app_info_localization POST /v1/appInfoLocalizations
-delete_app_info_localization DELETE /v1/appInfoLocalizations/{id} d
-list_encryption_declarations GET /v1/appEncryptionDeclarations
-create_encryption_declaration POST /v1/appEncryptionDeclarations d
-upload_encryption_document POST /v1/appEncryptionDeclarationDocuments u
-update_build PATCH /v1/builds/{id} d
-get_eula GET /v1/apps/{id}/endUserLicenseAgreement
-create_eula POST /v1/endUserLicenseAgreements d
-update_eula PATCH /v1/endUserLicenseAgreements/{id} d
-list_accessibility_declarations GET /v1/apps/{id}/accessibilityDeclarations
-create_accessibility_declaration POST /v1/accessibilityDeclarations
-update_accessibility_declaration PATCH /v1/accessibilityDeclarations/{id} d
-delete_accessibility_declaration DELETE /v1/accessibilityDeclarations/{id} d
-# versions, screenshots, previews
-delete_app_store_version DELETE /v1/appStoreVersions/{id} d
-reorder_screenshots PATCH /v1/appScreenshotSets/{id}/relationships/appScreenshots
-list_preview_sets GET /v1/appStoreVersionLocalizations/{id}/appPreviewSets
-create_preview_set POST /v1/appPreviewSets
-delete_preview_set DELETE /v1/appPreviewSets/{id} d
-list_previews GET /v1/appPreviewSets/{id}/appPreviews
-upload_preview POST /v1/appPreviews u
-delete_preview DELETE /v1/appPreviews/{id} d
-reorder_previews PATCH /v1/appPreviewSets/{id}/relationships/appPreviews
-# TestFlight
-update_beta_group PATCH /v1/betaGroups/{id} d
-delete_beta_group DELETE /v1/betaGroups/{id} d
-delete_beta_tester DELETE /v1/betaTesters/{id} d
-remove_testers_from_beta_group DELETE /v1/betaGroups/{id}/relationships/betaTesters d
-remove_builds_from_beta_group DELETE /v1/betaGroups/{id}/relationships/builds d
-list_beta_screenshot_feedback GET /v1/apps/{id}/betaFeedbackScreenshotSubmissions
-list_beta_crash_feedback GET /v1/apps/{id}/betaFeedbackCrashSubmissions
-get_beta_crash_log GET /v1/betaFeedbackCrashSubmissions/{id}/crashLog
-delete_beta_screenshot_feedback DELETE /v1/betaFeedbackScreenshotSubmissions/{id} d
-delete_beta_crash_feedback DELETE /v1/betaFeedbackCrashSubmissions/{id} d
-# reviews, nominations
-get_review_response GET /v1/customerReviews/{id}/response
-delete_review_response DELETE /v1/customerReviewResponses/{id} d
-create_nomination POST /v1/nominations d
-update_nomination PATCH /v1/nominations/{id} d
-delete_nomination DELETE /v1/nominations/{id} d
-# product pages
-delete_experiment DELETE /v2/appStoreVersionExperiments/{id} d
-update_experiment_treatment PATCH /v1/appStoreVersionExperimentTreatments/{id}
-delete_experiment_treatment DELETE /v1/appStoreVersionExperimentTreatments/{id} d
-list_experiment_treatment_localizations GET /v1/appStoreVersionExperimentTreatments/{id}/appStoreVersionExperimentTreatmentLocalizations
-delete_experiment_treatment_localization DELETE /v1/appStoreVersionExperimentTreatmentLocalizations/{id} d
-list_experiment_screenshot_sets GET /v1/appStoreVersionExperimentTreatmentLocalizations/{id}/appScreenshotSets
-delete_custom_product_page DELETE /v1/appCustomProductPages/{id} d
-list_custom_product_page_localizations GET /v1/appCustomProductPageVersions/{id}/appCustomProductPageLocalizations
-update_custom_product_page_localization PATCH /v1/appCustomProductPageLocalizations/{id}
-delete_custom_product_page_localization DELETE /v1/appCustomProductPageLocalizations/{id} d
-list_custom_product_page_screenshot_sets GET /v1/appCustomProductPageLocalizations/{id}/appScreenshotSets
-# in-app purchases, promoted purchases, offer codes
-delete_in_app_purchase DELETE /v2/inAppPurchases/{id} d
-update_in_app_purchase_localization PATCH /v1/inAppPurchaseLocalizations/{id}
-delete_in_app_purchase_localization DELETE /v1/inAppPurchaseLocalizations/{id} d
-list_promoted_purchases GET /v1/apps/{id}/promotedPurchases
-create_promoted_purchase POST /v1/promotedPurchases d
-update_promoted_purchase PATCH /v1/promotedPurchases/{id} d
-delete_promoted_purchase DELETE /v1/promotedPurchases/{id} d
-reorder_promoted_purchases PATCH /v1/apps/{id}/relationships/promotedPurchases d
-list_in_app_purchase_offer_codes GET /v2/inAppPurchases/{id}/offerCodes
-create_in_app_purchase_offer_code POST /v1/inAppPurchaseOfferCodes d
-update_in_app_purchase_offer_code PATCH /v1/inAppPurchaseOfferCodes/{id} d
-create_in_app_purchase_one_time_codes POST /v1/inAppPurchaseOfferCodeOneTimeUseCodes d
-create_in_app_purchase_custom_code POST /v1/inAppPurchaseOfferCodeCustomCodes d
-# subscriptions
-list_subscription_groups GET /v1/apps/{id}/subscriptionGroups
-create_subscription_group POST /v1/subscriptionGroups
-update_subscription_group PATCH /v1/subscriptionGroups/{id}
-delete_subscription_group DELETE /v1/subscriptionGroups/{id} d
-list_subscription_group_localizations GET /v1/subscriptionGroups/{id}/subscriptionGroupLocalizations
-create_subscription_group_localization POST /v1/subscriptionGroupLocalizations
-update_subscription_group_localization PATCH /v1/subscriptionGroupLocalizations/{id}
-delete_subscription_group_localization DELETE /v1/subscriptionGroupLocalizations/{id} d
-submit_subscription_group POST /v1/subscriptionGroupSubmissions d
-list_subscriptions GET /v1/subscriptionGroups/{id}/subscriptions
-get_subscription GET /v1/subscriptions/{id}
-create_subscription POST /v1/subscriptions
-update_subscription PATCH /v1/subscriptions/{id} d
-delete_subscription DELETE /v1/subscriptions/{id} d
-submit_subscription POST /v1/subscriptionSubmissions d
-list_subscription_localizations GET /v1/subscriptions/{id}/subscriptionLocalizations
-create_subscription_localization POST /v1/subscriptionLocalizations
-update_subscription_localization PATCH /v1/subscriptionLocalizations/{id}
-delete_subscription_localization DELETE /v1/subscriptionLocalizations/{id} d
-list_subscription_price_points GET /v1/subscriptions/{id}/pricePoints
-list_subscription_prices GET /v1/subscriptions/{id}/prices
-create_subscription_price POST /v1/subscriptionPrices d
-delete_subscription_price DELETE /v1/subscriptionPrices/{id} d
-list_subscription_plan_availabilities GET /v1/subscriptions/{id}/planAvailabilities
-create_subscription_plan_availability POST /v1/subscriptionPlanAvailabilities d
-update_subscription_plan_availability PATCH /v1/subscriptionPlanAvailabilities/{id} d
-list_subscription_introductory_offers GET /v1/subscriptions/{id}/introductoryOffers
-create_subscription_introductory_offer POST /v1/subscriptionIntroductoryOffers d
-update_subscription_introductory_offer PATCH /v1/subscriptionIntroductoryOffers/{id} d
-delete_subscription_introductory_offer DELETE /v1/subscriptionIntroductoryOffers/{id} d
-list_subscription_promotional_offers GET /v1/subscriptions/{id}/promotionalOffers
-create_subscription_promotional_offer POST /v1/subscriptionPromotionalOffers d
-update_subscription_promotional_offer PATCH /v1/subscriptionPromotionalOffers/{id} d
-delete_subscription_promotional_offer DELETE /v1/subscriptionPromotionalOffers/{id} d
-list_subscription_offer_codes GET /v1/subscriptions/{id}/offerCodes
-create_subscription_offer_code POST /v1/subscriptionOfferCodes d
-update_subscription_offer_code PATCH /v1/subscriptionOfferCodes/{id} d
-create_subscription_one_time_codes POST /v1/subscriptionOfferCodeOneTimeUseCodes d
-create_subscription_custom_code POST /v1/subscriptionOfferCodeCustomCodes d
-upload_subscription_review_screenshot POST /v1/subscriptionAppStoreReviewScreenshots u
-upload_subscription_image POST /v1/subscriptionImages u
-delete_subscription_image DELETE /v1/subscriptionImages/{id} d
-get_subscription_grace_period GET /v1/apps/{id}/subscriptionGracePeriod
-update_subscription_grace_period PATCH /v1/subscriptionGracePeriods/{id} d
-# webhooks
-list_webhooks GET /v1/apps/{id}/webhooks
-create_webhook POST /v1/webhooks d
-update_webhook PATCH /v1/webhooks/{id} d
-delete_webhook DELETE /v1/webhooks/{id} d
-ping_webhook POST /v1/webhookPings
-list_webhook_deliveries GET /v1/webhooks/{id}/deliveries
-redeliver_webhook POST /v1/webhookDeliveries d
-# in-app events
-list_app_events GET /v1/apps/{id}/appEvents
-create_app_event POST /v1/appEvents
-update_app_event PATCH /v1/appEvents/{id}
-delete_app_event DELETE /v1/appEvents/{id} d
-list_app_event_localizations GET /v1/appEvents/{id}/localizations
-create_app_event_localization POST /v1/appEventLocalizations
-update_app_event_localization PATCH /v1/appEventLocalizations/{id}
-delete_app_event_localization DELETE /v1/appEventLocalizations/{id} d
-upload_app_event_screenshot POST /v1/appEventScreenshots u
-upload_app_event_video POST /v1/appEventVideoClips u
-# Game Center (achievements, leaderboards, leaderboard sets). 公開はreview submissionにversionを追加して行う
-get_game_center_detail GET /v1/apps/{id}/gameCenterDetail
-create_game_center_detail POST /v1/gameCenterDetails
-list_game_center_achievements GET /v1/gameCenterDetails/{id}/gameCenterAchievementsV2
-create_game_center_achievement POST /v2/gameCenterAchievements
-update_game_center_achievement PATCH /v2/gameCenterAchievements/{id}
-delete_game_center_achievement DELETE /v2/gameCenterAchievements/{id} d
-list_game_center_achievement_versions GET /v2/gameCenterAchievements/{id}/versions
-create_game_center_achievement_version POST /v2/gameCenterAchievementVersions
-list_game_center_achievement_localizations GET /v2/gameCenterAchievementVersions/{id}/localizations
-create_game_center_achievement_localization POST /v2/gameCenterAchievementLocalizations
-update_game_center_achievement_localization PATCH /v2/gameCenterAchievementLocalizations/{id}
-delete_game_center_achievement_localization DELETE /v2/gameCenterAchievementLocalizations/{id} d
-upload_game_center_achievement_image POST /v2/gameCenterAchievementImages u
-delete_game_center_achievement_image DELETE /v2/gameCenterAchievementImages/{id} d
-list_game_center_leaderboards GET /v1/gameCenterDetails/{id}/gameCenterLeaderboardsV2
-create_game_center_leaderboard POST /v2/gameCenterLeaderboards
-update_game_center_leaderboard PATCH /v2/gameCenterLeaderboards/{id}
-delete_game_center_leaderboard DELETE /v2/gameCenterLeaderboards/{id} d
-list_game_center_leaderboard_versions GET /v2/gameCenterLeaderboards/{id}/versions
-create_game_center_leaderboard_version POST /v2/gameCenterLeaderboardVersions
-list_game_center_leaderboard_localizations GET /v2/gameCenterLeaderboardVersions/{id}/localizations
-create_game_center_leaderboard_localization POST /v2/gameCenterLeaderboardLocalizations
-update_game_center_leaderboard_localization PATCH /v2/gameCenterLeaderboardLocalizations/{id}
-delete_game_center_leaderboard_localization DELETE /v2/gameCenterLeaderboardLocalizations/{id} d
-upload_game_center_leaderboard_image POST /v2/gameCenterLeaderboardImages u
-delete_game_center_leaderboard_image DELETE /v2/gameCenterLeaderboardImages/{id} d
-list_game_center_leaderboard_sets GET /v1/gameCenterDetails/{id}/gameCenterLeaderboardSetsV2
-create_game_center_leaderboard_set POST /v2/gameCenterLeaderboardSets
-update_game_center_leaderboard_set PATCH /v2/gameCenterLeaderboardSets/{id}
-delete_game_center_leaderboard_set DELETE /v2/gameCenterLeaderboardSets/{id} d
-list_game_center_leaderboard_set_versions GET /v2/gameCenterLeaderboardSets/{id}/versions
-create_game_center_leaderboard_set_version POST /v2/gameCenterLeaderboardSetVersions
-list_game_center_leaderboard_set_localizations GET /v2/gameCenterLeaderboardSetVersions/{id}/localizations
-create_game_center_leaderboard_set_localization POST /v2/gameCenterLeaderboardSetLocalizations
-update_game_center_leaderboard_set_localization PATCH /v2/gameCenterLeaderboardSetLocalizations/{id}
-delete_game_center_leaderboard_set_localization DELETE /v2/gameCenterLeaderboardSetLocalizations/{id} d
-upload_game_center_leaderboard_set_image POST /v2/gameCenterLeaderboardSetImages u
-delete_game_center_leaderboard_set_image DELETE /v2/gameCenterLeaderboardSetImages/{id} d
-add_leaderboards_to_game_center_set POST /v2/gameCenterLeaderboardSets/{id}/relationships/gameCenterLeaderboards
-remove_leaderboards_from_game_center_set DELETE /v2/gameCenterLeaderboardSets/{id}/relationships/gameCenterLeaderboards d
-# analytics (過去分はaccessType=ONE_TIME_SNAPSHOTで申し込む)
-create_analytics_report_request POST /v1/analyticsReportRequests
-# Xcode Cloud
-list_ci_products GET /v1/ciProducts
-list_ci_workflows GET /v1/ciProducts/{id}/workflows
-get_ci_workflow GET /v1/ciWorkflows/{id}
-create_ci_workflow POST /v1/ciWorkflows d
-update_ci_workflow PATCH /v1/ciWorkflows/{id} d
-delete_ci_workflow DELETE /v1/ciWorkflows/{id} d
-list_ci_build_runs GET /v1/ciWorkflows/{id}/buildRuns
-start_ci_build_run POST /v1/ciBuildRuns d
-list_ci_build_actions GET /v1/ciBuildRuns/{id}/actions
-list_ci_artifacts GET /v1/ciBuildActions/{id}/artifacts
-list_ci_issues GET /v1/ciBuildActions/{id}/issues
-list_ci_test_results GET /v1/ciBuildActions/{id}/testResults
-list_ci_xcode_versions GET /v1/ciXcodeVersions
-list_ci_macos_versions GET /v1/ciMacOsVersions
-# provisioning
-list_bundle_ids GET /v1/bundleIds
-create_bundle_id POST /v1/bundleIds
-update_bundle_id PATCH /v1/bundleIds/{id}
-delete_bundle_id DELETE /v1/bundleIds/{id} d
-list_bundle_id_capabilities GET /v1/bundleIds/{id}/bundleIdCapabilities
-enable_bundle_id_capability POST /v1/bundleIdCapabilities d
-update_bundle_id_capability PATCH /v1/bundleIdCapabilities/{id} d
-disable_bundle_id_capability DELETE /v1/bundleIdCapabilities/{id} d
-list_certificates GET /v1/certificates
-create_certificate POST /v1/certificates d
-revoke_certificate DELETE /v1/certificates/{id} d
-list_devices GET /v1/devices
-register_device POST /v1/devices d
-update_device PATCH /v1/devices/{id} d
-list_profiles GET /v1/profiles
-create_profile POST /v1/profiles
-delete_profile DELETE /v1/profiles/{id} d
-# users
-list_users GET /v1/users
-update_user PATCH /v1/users/{id} d
-remove_user DELETE /v1/users/{id} d
-list_user_invitations GET /v1/userInvitations
-invite_user POST /v1/userInvitations d
-cancel_user_invitation DELETE /v1/userInvitations/{id} d
-# offer codes: list and retrieve issued codes
-list_subscription_one_time_code_batches GET /v1/subscriptionOfferCodes/{id}/oneTimeUseCodes
-list_subscription_custom_codes GET /v1/subscriptionOfferCodes/{id}/customCodes
-get_subscription_one_time_code_values GET /v1/subscriptionOfferCodeOneTimeUseCodes/{id}/values
-update_subscription_one_time_code_batch PATCH /v1/subscriptionOfferCodeOneTimeUseCodes/{id} d
-update_subscription_custom_code PATCH /v1/subscriptionOfferCodeCustomCodes/{id} d
-list_in_app_purchase_one_time_code_batches GET /v1/inAppPurchaseOfferCodes/{id}/oneTimeUseCodes
-list_in_app_purchase_custom_codes GET /v1/inAppPurchaseOfferCodes/{id}/customCodes
-get_in_app_purchase_one_time_code_values GET /v1/inAppPurchaseOfferCodeOneTimeUseCodes/{id}/values
-update_in_app_purchase_one_time_code_batch PATCH /v1/inAppPurchaseOfferCodeOneTimeUseCodes/{id} d
-update_in_app_purchase_custom_code PATCH /v1/inAppPurchaseOfferCodeCustomCodes/{id} d
-# win-back offers
-list_win_back_offers GET /v1/subscriptions/{id}/winBackOffers
-create_win_back_offer POST /v1/winBackOffers d
-update_win_back_offer PATCH /v1/winBackOffers/{id} d
-delete_win_back_offer DELETE /v1/winBackOffers/{id} d
-# images, screenshots, previews
-list_subscription_images GET /v1/subscriptions/{id}/images
-get_subscription_review_screenshot GET /v1/subscriptions/{id}/appStoreReviewScreenshot
-delete_subscription_review_screenshot DELETE /v1/subscriptionAppStoreReviewScreenshots/{id} d
-upload_in_app_purchase_image POST /v1/inAppPurchaseImages u
-list_in_app_purchase_images GET /v2/inAppPurchases/{id}/images
-delete_in_app_purchase_image DELETE /v1/inAppPurchaseImages/{id} d
-list_app_event_screenshots GET /v1/appEventLocalizations/{id}/appEventScreenshots
-list_app_event_videos GET /v1/appEventLocalizations/{id}/appEventVideoClips
-delete_app_event_screenshot DELETE /v1/appEventScreenshots/{id} d
-delete_app_event_video DELETE /v1/appEventVideoClips/{id} d
-delete_screenshot_set DELETE /v1/appScreenshotSets/{id} d
-update_preview PATCH /v1/appPreviews/{id}
-list_experiment_preview_sets GET /v1/appStoreVersionExperimentTreatmentLocalizations/{id}/appPreviewSets
-list_custom_product_page_preview_sets GET /v1/appCustomProductPageLocalizations/{id}/appPreviewSets
-# TestFlight members
-list_beta_group_testers GET /v1/betaGroups/{id}/betaTesters
-list_beta_group_builds GET /v1/betaGroups/{id}/builds
+# tool_name  METHOD  path  [flags: d=destructive, u=file upload] # description
+# @group より下の行はそのツールセットに属する(ASC_TOOLSETSで切り替える)
+@group release
+list_review_submissions GET /v1/apps/{id}/reviewSubmissions # List an app's App Review submissions and their states.
+list_review_submission_items GET /v1/reviewSubmissions/{id}/items # List the items included in a review submission.
+update_review_submission PATCH /v1/reviewSubmissions/{id} d # Submit or cancel a review submission.
+update_review_submission_item PATCH /v1/reviewSubmissionItems/{id} d # Mark a review submission item as resolved or removed.
+delete_review_submission_item DELETE /v1/reviewSubmissionItems/{id} d # Remove an item from a review submission.
+create_review_submission POST /v1/reviewSubmissions # Create an empty review submission for an app.
+create_review_submission_item POST /v1/reviewSubmissionItems d # Add a version, in-app event, or Game Center version to a review submission.
+list_app_infos GET /v1/apps/{id}/appInfos # List app info records, used to edit categories and age rating.
+update_app_info_categories PATCH /v1/appInfos/{id} # Set the primary and secondary App Store categories.
+list_app_categories GET /v1/appCategories # List the available App Store categories.
+get_age_rating_declaration GET /v1/appInfos/{id}/ageRatingDeclaration # Get the age rating questionnaire answers.
+update_age_rating_declaration PATCH /v1/ageRatingDeclarations/{id} # Update the age rating questionnaire answers.
+create_app_info_localization POST /v1/appInfoLocalizations # Add a language for the app name, subtitle, and privacy policy.
+delete_app_info_localization DELETE /v1/appInfoLocalizations/{id} d # Delete a language from the app info.
+list_encryption_declarations GET /v1/appEncryptionDeclarations # List export compliance encryption declarations.
+create_encryption_declaration POST /v1/appEncryptionDeclarations d # Create an export compliance encryption declaration.
+upload_encryption_document POST /v1/appEncryptionDeclarationDocuments u # Upload a document for an encryption declaration.
+get_eula GET /v1/apps/{id}/endUserLicenseAgreement # Get the custom license agreement of an app.
+create_eula POST /v1/endUserLicenseAgreements d # Create a custom license agreement.
+update_eula PATCH /v1/endUserLicenseAgreements/{id} d # Update a custom license agreement.
+list_accessibility_declarations GET /v1/apps/{id}/accessibilityDeclarations # List accessibility declarations of an app.
+create_accessibility_declaration POST /v1/accessibilityDeclarations # Create an accessibility declaration for a device family.
+update_accessibility_declaration PATCH /v1/accessibilityDeclarations/{id} d # Update or publish an accessibility declaration.
+delete_accessibility_declaration DELETE /v1/accessibilityDeclarations/{id} d # Delete an accessibility declaration.
+delete_app_store_version DELETE /v1/appStoreVersions/{id} d # Delete an unreleased App Store version.
+reorder_screenshots PATCH /v1/appScreenshotSets/{id}/relationships/appScreenshots # Change the order of screenshots in a set.
+list_preview_sets GET /v1/appStoreVersionLocalizations/{id}/appPreviewSets # List app preview sets of a version localization.
+create_preview_set POST /v1/appPreviewSets # Create an app preview set for a device type.
+delete_preview_set DELETE /v1/appPreviewSets/{id} d # Delete an app preview set.
+list_previews GET /v1/appPreviewSets/{id}/appPreviews # List app previews in a set.
+upload_preview POST /v1/appPreviews u # Upload an app preview video.
+delete_preview DELETE /v1/appPreviews/{id} d # Delete an app preview.
+reorder_previews PATCH /v1/appPreviewSets/{id}/relationships/appPreviews # Change the order of app previews in a set.
+delete_screenshot_set DELETE /v1/appScreenshotSets/{id} d # Delete a screenshot set.
+update_preview PATCH /v1/appPreviews/{id} # Set the poster frame of an app preview.
+@group testflight
+update_build PATCH /v1/builds/{id} d # Expire a build or declare its encryption usage.
+update_beta_group PATCH /v1/betaGroups/{id} d # Update a TestFlight group.
+delete_beta_group DELETE /v1/betaGroups/{id} d # Delete a TestFlight group.
+delete_beta_tester DELETE /v1/betaTesters/{id} d # Delete a TestFlight tester.
+remove_testers_from_beta_group DELETE /v1/betaGroups/{id}/relationships/betaTesters d # Remove testers from a TestFlight group.
+remove_builds_from_beta_group DELETE /v1/betaGroups/{id}/relationships/builds d # Remove builds from a TestFlight group.
+list_beta_screenshot_feedback GET /v1/apps/{id}/betaFeedbackScreenshotSubmissions # List TestFlight screenshot feedback.
+list_beta_crash_feedback GET /v1/apps/{id}/betaFeedbackCrashSubmissions # List TestFlight crash feedback.
+get_beta_crash_log GET /v1/betaFeedbackCrashSubmissions/{id}/crashLog # Get the crash log of a TestFlight crash feedback.
+delete_beta_screenshot_feedback DELETE /v1/betaFeedbackScreenshotSubmissions/{id} d # Delete a TestFlight screenshot feedback.
+delete_beta_crash_feedback DELETE /v1/betaFeedbackCrashSubmissions/{id} d # Delete a TestFlight crash feedback.
+list_beta_group_testers GET /v1/betaGroups/{id}/betaTesters # List testers in a TestFlight group.
+list_beta_group_builds GET /v1/betaGroups/{id}/builds # List builds available to a TestFlight group.
+@group reviews
+get_review_response GET /v1/customerReviews/{id}/response # Get the developer response to a customer review.
+delete_review_response DELETE /v1/customerReviewResponses/{id} d # Delete a developer response to a customer review.
+@group analytics
+create_analytics_report_request POST /v1/analyticsReportRequests # Request analytics reports. Use ONE_TIME_SNAPSHOT for historical data and ONGOING for daily updates.
+@group monetization
+delete_in_app_purchase DELETE /v2/inAppPurchases/{id} d # Delete an in-app purchase.
+update_in_app_purchase_localization PATCH /v1/inAppPurchaseLocalizations/{id} # Update the localized name and description of an in-app purchase.
+delete_in_app_purchase_localization DELETE /v1/inAppPurchaseLocalizations/{id} d # Delete an in-app purchase localization.
+list_promoted_purchases GET /v1/apps/{id}/promotedPurchases # List promoted purchases of an app.
+create_promoted_purchase POST /v1/promotedPurchases d # Promote an in-app purchase or subscription on the App Store.
+update_promoted_purchase PATCH /v1/promotedPurchases/{id} d # Show, hide, or enable a promoted purchase.
+delete_promoted_purchase DELETE /v1/promotedPurchases/{id} d # Stop promoting a purchase.
+reorder_promoted_purchases PATCH /v1/apps/{id}/relationships/promotedPurchases d # Change the order of promoted purchases.
+list_in_app_purchase_offer_codes GET /v2/inAppPurchases/{id}/offerCodes # List offer codes of an in-app purchase.
+create_in_app_purchase_offer_code POST /v1/inAppPurchaseOfferCodes d # Create an offer code campaign for an in-app purchase.
+update_in_app_purchase_offer_code PATCH /v1/inAppPurchaseOfferCodes/{id} d # Activate or deactivate an in-app purchase offer code.
+create_in_app_purchase_one_time_codes POST /v1/inAppPurchaseOfferCodeOneTimeUseCodes d # Generate one-time codes for an in-app purchase offer.
+create_in_app_purchase_custom_code POST /v1/inAppPurchaseOfferCodeCustomCodes d # Create a custom code for an in-app purchase offer.
+list_subscription_groups GET /v1/apps/{id}/subscriptionGroups # List subscription groups of an app.
+create_subscription_group POST /v1/subscriptionGroups # Create a subscription group.
+update_subscription_group PATCH /v1/subscriptionGroups/{id} # Update a subscription group.
+delete_subscription_group DELETE /v1/subscriptionGroups/{id} d # Delete a subscription group.
+list_subscription_group_localizations GET /v1/subscriptionGroups/{id}/subscriptionGroupLocalizations # List localizations of a subscription group.
+create_subscription_group_localization POST /v1/subscriptionGroupLocalizations # Add a localization to a subscription group.
+update_subscription_group_localization PATCH /v1/subscriptionGroupLocalizations/{id} # Update a subscription group localization.
+delete_subscription_group_localization DELETE /v1/subscriptionGroupLocalizations/{id} d # Delete a subscription group localization.
+submit_subscription_group POST /v1/subscriptionGroupSubmissions d # Submit a subscription group to App Review.
+list_subscriptions GET /v1/subscriptionGroups/{id}/subscriptions # List subscriptions in a group.
+get_subscription GET /v1/subscriptions/{id} # Get a subscription.
+create_subscription POST /v1/subscriptions # Create an auto-renewable subscription.
+update_subscription PATCH /v1/subscriptions/{id} d # Update a subscription.
+delete_subscription DELETE /v1/subscriptions/{id} d # Delete a subscription.
+submit_subscription POST /v1/subscriptionSubmissions d # Submit a subscription to App Review.
+list_subscription_localizations GET /v1/subscriptions/{id}/subscriptionLocalizations # List localizations of a subscription.
+create_subscription_localization POST /v1/subscriptionLocalizations # Add a localization to a subscription.
+update_subscription_localization PATCH /v1/subscriptionLocalizations/{id} # Update a subscription localization.
+delete_subscription_localization DELETE /v1/subscriptionLocalizations/{id} d # Delete a subscription localization.
+list_subscription_price_points GET /v1/subscriptions/{id}/pricePoints # List available price points for a subscription.
+list_subscription_prices GET /v1/subscriptions/{id}/prices # List current and scheduled subscription prices.
+create_subscription_price POST /v1/subscriptionPrices d # Set or schedule a subscription price.
+delete_subscription_price DELETE /v1/subscriptionPrices/{id} d # Cancel a scheduled subscription price change.
+list_subscription_plan_availabilities GET /v1/subscriptions/{id}/planAvailabilities # List territory availability of subscription plans.
+create_subscription_plan_availability POST /v1/subscriptionPlanAvailabilities d # Set the territories where a subscription plan is sold.
+update_subscription_plan_availability PATCH /v1/subscriptionPlanAvailabilities/{id} d # Update the territories where a subscription plan is sold.
+list_subscription_introductory_offers GET /v1/subscriptions/{id}/introductoryOffers # List introductory offers of a subscription.
+create_subscription_introductory_offer POST /v1/subscriptionIntroductoryOffers d # Create an introductory offer such as a free trial.
+update_subscription_introductory_offer PATCH /v1/subscriptionIntroductoryOffers/{id} d # Update the end date of an introductory offer.
+delete_subscription_introductory_offer DELETE /v1/subscriptionIntroductoryOffers/{id} d # Delete an introductory offer.
+list_subscription_promotional_offers GET /v1/subscriptions/{id}/promotionalOffers # List promotional offers of a subscription.
+create_subscription_promotional_offer POST /v1/subscriptionPromotionalOffers d # Create a promotional offer.
+update_subscription_promotional_offer PATCH /v1/subscriptionPromotionalOffers/{id} d # Update the prices of a promotional offer.
+delete_subscription_promotional_offer DELETE /v1/subscriptionPromotionalOffers/{id} d # Delete a promotional offer.
+list_subscription_offer_codes GET /v1/subscriptions/{id}/offerCodes # List offer codes of a subscription.
+create_subscription_offer_code POST /v1/subscriptionOfferCodes d # Create an offer code campaign for a subscription.
+update_subscription_offer_code PATCH /v1/subscriptionOfferCodes/{id} d # Activate or deactivate a subscription offer code.
+create_subscription_one_time_codes POST /v1/subscriptionOfferCodeOneTimeUseCodes d # Generate one-time codes for a subscription offer.
+create_subscription_custom_code POST /v1/subscriptionOfferCodeCustomCodes d # Create a custom code for a subscription offer.
+upload_subscription_review_screenshot POST /v1/subscriptionAppStoreReviewScreenshots u # Upload the App Review screenshot of a subscription.
+upload_subscription_image POST /v1/subscriptionImages u # Upload a promotional image of a subscription.
+delete_subscription_image DELETE /v1/subscriptionImages/{id} d # Delete a promotional image of a subscription.
+get_subscription_grace_period GET /v1/apps/{id}/subscriptionGracePeriod # Get the billing grace period settings.
+update_subscription_grace_period PATCH /v1/subscriptionGracePeriods/{id} d # Change the billing grace period settings.
+list_subscription_one_time_code_batches GET /v1/subscriptionOfferCodes/{id}/oneTimeUseCodes # List one-time code batches of a subscription offer.
+list_subscription_custom_codes GET /v1/subscriptionOfferCodes/{id}/customCodes # List custom codes of a subscription offer.
+get_subscription_one_time_code_values GET /v1/subscriptionOfferCodeOneTimeUseCodes/{id}/values # Download the issued one-time codes of a subscription batch as CSV.
+update_subscription_one_time_code_batch PATCH /v1/subscriptionOfferCodeOneTimeUseCodes/{id} d # Deactivate a subscription one-time code batch.
+update_subscription_custom_code PATCH /v1/subscriptionOfferCodeCustomCodes/{id} d # Deactivate a subscription custom code.
+list_in_app_purchase_one_time_code_batches GET /v1/inAppPurchaseOfferCodes/{id}/oneTimeUseCodes # List one-time code batches of an in-app purchase offer.
+list_in_app_purchase_custom_codes GET /v1/inAppPurchaseOfferCodes/{id}/customCodes # List custom codes of an in-app purchase offer.
+get_in_app_purchase_one_time_code_values GET /v1/inAppPurchaseOfferCodeOneTimeUseCodes/{id}/values # Download the issued one-time codes of an in-app purchase batch as CSV.
+update_in_app_purchase_one_time_code_batch PATCH /v1/inAppPurchaseOfferCodeOneTimeUseCodes/{id} d # Deactivate an in-app purchase one-time code batch.
+update_in_app_purchase_custom_code PATCH /v1/inAppPurchaseOfferCodeCustomCodes/{id} d # Deactivate an in-app purchase custom code.
+list_win_back_offers GET /v1/subscriptions/{id}/winBackOffers # List win-back offers of a subscription.
+create_win_back_offer POST /v1/winBackOffers d # Create a win-back offer for lapsed subscribers.
+update_win_back_offer PATCH /v1/winBackOffers/{id} d # Update a win-back offer.
+delete_win_back_offer DELETE /v1/winBackOffers/{id} d # Delete a win-back offer.
+list_subscription_images GET /v1/subscriptions/{id}/images # List promotional images of a subscription.
+get_subscription_review_screenshot GET /v1/subscriptions/{id}/appStoreReviewScreenshot # Get the App Review screenshot of a subscription.
+delete_subscription_review_screenshot DELETE /v1/subscriptionAppStoreReviewScreenshots/{id} d # Delete the App Review screenshot of a subscription.
+upload_in_app_purchase_image POST /v1/inAppPurchaseImages u # Upload a promotional image of an in-app purchase.
+list_in_app_purchase_images GET /v2/inAppPurchases/{id}/images # List promotional images of an in-app purchase.
+delete_in_app_purchase_image DELETE /v1/inAppPurchaseImages/{id} d # Delete a promotional image of an in-app purchase.
+@group marketing
+create_nomination POST /v1/nominations d # Create a featuring nomination.
+update_nomination PATCH /v1/nominations/{id} d # Update, submit, or archive a featuring nomination.
+delete_nomination DELETE /v1/nominations/{id} d # Delete a featuring nomination.
+delete_experiment DELETE /v2/appStoreVersionExperiments/{id} d # Delete a Product Page Optimization experiment.
+update_experiment_treatment PATCH /v1/appStoreVersionExperimentTreatments/{id} # Update an experiment treatment.
+delete_experiment_treatment DELETE /v1/appStoreVersionExperimentTreatments/{id} d # Delete an experiment treatment.
+list_experiment_treatment_localizations GET /v1/appStoreVersionExperimentTreatments/{id}/appStoreVersionExperimentTreatmentLocalizations # List localizations of an experiment treatment.
+delete_experiment_treatment_localization DELETE /v1/appStoreVersionExperimentTreatmentLocalizations/{id} d # Delete an experiment treatment localization.
+list_experiment_screenshot_sets GET /v1/appStoreVersionExperimentTreatmentLocalizations/{id}/appScreenshotSets # List screenshot sets of an experiment treatment localization.
+delete_custom_product_page DELETE /v1/appCustomProductPages/{id} d # Delete a custom product page.
+list_custom_product_page_localizations GET /v1/appCustomProductPageVersions/{id}/appCustomProductPageLocalizations # List localizations of a custom product page version.
+update_custom_product_page_localization PATCH /v1/appCustomProductPageLocalizations/{id} # Update a custom product page localization.
+delete_custom_product_page_localization DELETE /v1/appCustomProductPageLocalizations/{id} d # Delete a custom product page localization.
+list_custom_product_page_screenshot_sets GET /v1/appCustomProductPageLocalizations/{id}/appScreenshotSets # List screenshot sets of a custom product page localization.
+list_app_events GET /v1/apps/{id}/appEvents # List in-app events of an app.
+create_app_event POST /v1/appEvents # Create an in-app event.
+update_app_event PATCH /v1/appEvents/{id} # Update an in-app event.
+delete_app_event DELETE /v1/appEvents/{id} d # Delete an in-app event.
+list_app_event_localizations GET /v1/appEvents/{id}/localizations # List localizations of an in-app event.
+create_app_event_localization POST /v1/appEventLocalizations # Add a localization to an in-app event.
+update_app_event_localization PATCH /v1/appEventLocalizations/{id} # Update an in-app event localization.
+delete_app_event_localization DELETE /v1/appEventLocalizations/{id} d # Delete an in-app event localization.
+upload_app_event_screenshot POST /v1/appEventScreenshots u # Upload an image of an in-app event.
+upload_app_event_video POST /v1/appEventVideoClips u # Upload a video of an in-app event.
+list_app_event_screenshots GET /v1/appEventLocalizations/{id}/appEventScreenshots # List images of an in-app event localization.
+list_app_event_videos GET /v1/appEventLocalizations/{id}/appEventVideoClips # List videos of an in-app event localization.
+delete_app_event_screenshot DELETE /v1/appEventScreenshots/{id} d # Delete an in-app event image.
+delete_app_event_video DELETE /v1/appEventVideoClips/{id} d # Delete an in-app event video.
+list_experiment_preview_sets GET /v1/appStoreVersionExperimentTreatmentLocalizations/{id}/appPreviewSets # List app preview sets of an experiment treatment localization.
+list_custom_product_page_preview_sets GET /v1/appCustomProductPageLocalizations/{id}/appPreviewSets # List app preview sets of a custom product page localization.
+@group game-center
+get_game_center_detail GET /v1/apps/{id}/gameCenterDetail # Get the Game Center configuration of an app.
+create_game_center_detail POST /v1/gameCenterDetails # Enable Game Center for an app.
+list_game_center_achievements GET /v1/gameCenterDetails/{id}/gameCenterAchievementsV2 # List Game Center achievements.
+create_game_center_achievement POST /v2/gameCenterAchievements # Create a Game Center achievement.
+update_game_center_achievement PATCH /v2/gameCenterAchievements/{id} # Update a Game Center achievement.
+delete_game_center_achievement DELETE /v2/gameCenterAchievements/{id} d # Delete a Game Center achievement.
+list_game_center_achievement_versions GET /v2/gameCenterAchievements/{id}/versions # List versions of a Game Center achievement.
+create_game_center_achievement_version POST /v2/gameCenterAchievementVersions # Create a new version of a Game Center achievement.
+list_game_center_achievement_localizations GET /v2/gameCenterAchievementVersions/{id}/localizations # List localizations of a Game Center achievement version.
+create_game_center_achievement_localization POST /v2/gameCenterAchievementLocalizations # Add a localization to a Game Center achievement version.
+update_game_center_achievement_localization PATCH /v2/gameCenterAchievementLocalizations/{id} # Update a Game Center achievement localization.
+delete_game_center_achievement_localization DELETE /v2/gameCenterAchievementLocalizations/{id} d # Delete a Game Center achievement localization.
+upload_game_center_achievement_image POST /v2/gameCenterAchievementImages u # Upload an image of a Game Center achievement.
+delete_game_center_achievement_image DELETE /v2/gameCenterAchievementImages/{id} d # Delete an image of a Game Center achievement.
+list_game_center_leaderboards GET /v1/gameCenterDetails/{id}/gameCenterLeaderboardsV2 # List Game Center leaderboards.
+create_game_center_leaderboard POST /v2/gameCenterLeaderboards # Create a Game Center leaderboard.
+update_game_center_leaderboard PATCH /v2/gameCenterLeaderboards/{id} # Update a Game Center leaderboard.
+delete_game_center_leaderboard DELETE /v2/gameCenterLeaderboards/{id} d # Delete a Game Center leaderboard.
+list_game_center_leaderboard_versions GET /v2/gameCenterLeaderboards/{id}/versions # List versions of a Game Center leaderboard.
+create_game_center_leaderboard_version POST /v2/gameCenterLeaderboardVersions # Create a new version of a Game Center leaderboard.
+list_game_center_leaderboard_localizations GET /v2/gameCenterLeaderboardVersions/{id}/localizations # List localizations of a Game Center leaderboard version.
+create_game_center_leaderboard_localization POST /v2/gameCenterLeaderboardLocalizations # Add a localization to a Game Center leaderboard version.
+update_game_center_leaderboard_localization PATCH /v2/gameCenterLeaderboardLocalizations/{id} # Update a Game Center leaderboard localization.
+delete_game_center_leaderboard_localization DELETE /v2/gameCenterLeaderboardLocalizations/{id} d # Delete a Game Center leaderboard localization.
+upload_game_center_leaderboard_image POST /v2/gameCenterLeaderboardImages u # Upload an image of a Game Center leaderboard.
+delete_game_center_leaderboard_image DELETE /v2/gameCenterLeaderboardImages/{id} d # Delete an image of a Game Center leaderboard.
+list_game_center_leaderboard_sets GET /v1/gameCenterDetails/{id}/gameCenterLeaderboardSetsV2 # List Game Center leaderboard sets.
+create_game_center_leaderboard_set POST /v2/gameCenterLeaderboardSets # Create a Game Center leaderboard set.
+update_game_center_leaderboard_set PATCH /v2/gameCenterLeaderboardSets/{id} # Update a Game Center leaderboard set.
+delete_game_center_leaderboard_set DELETE /v2/gameCenterLeaderboardSets/{id} d # Delete a Game Center leaderboard set.
+list_game_center_leaderboard_set_versions GET /v2/gameCenterLeaderboardSets/{id}/versions # List versions of a Game Center leaderboard set.
+create_game_center_leaderboard_set_version POST /v2/gameCenterLeaderboardSetVersions # Create a new version of a Game Center leaderboard set.
+list_game_center_leaderboard_set_localizations GET /v2/gameCenterLeaderboardSetVersions/{id}/localizations # List localizations of a Game Center leaderboard set version.
+create_game_center_leaderboard_set_localization POST /v2/gameCenterLeaderboardSetLocalizations # Add a localization to a Game Center leaderboard set version.
+update_game_center_leaderboard_set_localization PATCH /v2/gameCenterLeaderboardSetLocalizations/{id} # Update a Game Center leaderboard set localization.
+delete_game_center_leaderboard_set_localization DELETE /v2/gameCenterLeaderboardSetLocalizations/{id} d # Delete a Game Center leaderboard set localization.
+upload_game_center_leaderboard_set_image POST /v2/gameCenterLeaderboardSetImages u # Upload an image of a Game Center leaderboard set.
+delete_game_center_leaderboard_set_image DELETE /v2/gameCenterLeaderboardSetImages/{id} d # Delete an image of a Game Center leaderboard set.
+add_leaderboards_to_game_center_set POST /v2/gameCenterLeaderboardSets/{id}/relationships/gameCenterLeaderboards # Add leaderboards to a leaderboard set.
+remove_leaderboards_from_game_center_set DELETE /v2/gameCenterLeaderboardSets/{id}/relationships/gameCenterLeaderboards d # Remove leaderboards from a leaderboard set.
+@group xcode-cloud
+list_ci_products GET /v1/ciProducts # List Xcode Cloud products.
+list_ci_workflows GET /v1/ciProducts/{id}/workflows # List Xcode Cloud workflows of a product.
+get_ci_workflow GET /v1/ciWorkflows/{id} # Get an Xcode Cloud workflow.
+create_ci_workflow POST /v1/ciWorkflows d # Create an Xcode Cloud workflow.
+update_ci_workflow PATCH /v1/ciWorkflows/{id} d # Update an Xcode Cloud workflow.
+delete_ci_workflow DELETE /v1/ciWorkflows/{id} d # Delete an Xcode Cloud workflow.
+list_ci_build_runs GET /v1/ciWorkflows/{id}/buildRuns # List build runs of a workflow.
+start_ci_build_run POST /v1/ciBuildRuns d # Start an Xcode Cloud build.
+list_ci_build_actions GET /v1/ciBuildRuns/{id}/actions # List actions of a build run.
+list_ci_artifacts GET /v1/ciBuildActions/{id}/artifacts # List artifacts produced by a build action.
+list_ci_issues GET /v1/ciBuildActions/{id}/issues # List errors and warnings of a build action.
+list_ci_test_results GET /v1/ciBuildActions/{id}/testResults # List test results of a build action.
+list_ci_xcode_versions GET /v1/ciXcodeVersions # List Xcode versions available in Xcode Cloud.
+list_ci_macos_versions GET /v1/ciMacOsVersions # List macOS versions available in Xcode Cloud.
+@group webhooks
+list_webhooks GET /v1/apps/{id}/webhooks # List webhooks of an app.
+create_webhook POST /v1/webhooks d # Create a webhook.
+update_webhook PATCH /v1/webhooks/{id} d # Update a webhook.
+delete_webhook DELETE /v1/webhooks/{id} d # Delete a webhook.
+ping_webhook POST /v1/webhookPings # Send a test event to a webhook.
+list_webhook_deliveries GET /v1/webhooks/{id}/deliveries # List delivery attempts of a webhook.
+redeliver_webhook POST /v1/webhookDeliveries d # Resend a webhook delivery.
+@group provisioning
+list_bundle_ids GET /v1/bundleIds # List registered bundle IDs.
+create_bundle_id POST /v1/bundleIds # Register a bundle ID.
+update_bundle_id PATCH /v1/bundleIds/{id} # Rename a bundle ID.
+delete_bundle_id DELETE /v1/bundleIds/{id} d # Delete a bundle ID.
+list_bundle_id_capabilities GET /v1/bundleIds/{id}/bundleIdCapabilities # List capabilities enabled on a bundle ID.
+enable_bundle_id_capability POST /v1/bundleIdCapabilities d # Enable a capability on a bundle ID.
+update_bundle_id_capability PATCH /v1/bundleIdCapabilities/{id} d # Update capability settings.
+disable_bundle_id_capability DELETE /v1/bundleIdCapabilities/{id} d # Disable a capability on a bundle ID.
+list_certificates GET /v1/certificates # List signing certificates.
+create_certificate POST /v1/certificates d # Issue a signing certificate from a CSR.
+revoke_certificate DELETE /v1/certificates/{id} d # Revoke a signing certificate.
+list_devices GET /v1/devices # List registered devices.
+register_device POST /v1/devices d # Register a device.
+update_device PATCH /v1/devices/{id} d # Rename or disable a device.
+list_profiles GET /v1/profiles # List provisioning profiles.
+create_profile POST /v1/profiles # Create a provisioning profile.
+delete_profile DELETE /v1/profiles/{id} d # Delete a provisioning profile.
+@group users
+list_users GET /v1/users # List App Store Connect users.
+update_user PATCH /v1/users/{id} d # Change a user's roles and app access.
+remove_user DELETE /v1/users/{id} d # Remove a user from the team.
+list_user_invitations GET /v1/userInvitations # List pending user invitations.
+invite_user POST /v1/userInvitations d # Invite a user to the team.
+cancel_user_invitation DELETE /v1/userInvitations/{id} d # Cancel a pending invitation.
