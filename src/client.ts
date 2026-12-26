@@ -133,9 +133,16 @@ export async function patchJson<T = unknown>(path: string, body: unknown): Promi
   return (await response.json()) as T;
 }
 
-/** ボディなしのDELETEリクエスト。ASCのDELETE系エンドポイントは204で空ボディを返す。 */
-export async function deleteRequest(path: string): Promise<void> {
-  await authorizedFetch(path, "application/json", { method: "DELETE" });
+/** DELETEリクエスト。リレーションシップの解除だけはボディを送る。ASCは204で空ボディを返す。 */
+export async function deleteRequest(path: string, body?: unknown): Promise<void> {
+  await authorizedFetch(path, "application/json", { method: "DELETE", body });
+}
+
+/** POST/PATCHを送り、空ボディの応答(201/204)ならundefinedを返す。 */
+export async function sendJson<T = unknown>(method: "POST" | "PATCH", path: string, body: unknown): Promise<T | undefined> {
+  const response = await authorizedFetch(path, "application/json", { method, body });
+  const text = await response.text();
+  return text ? (JSON.parse(text) as T) : undefined;
 }
 
 export interface UploadOperation {
@@ -166,6 +173,12 @@ export async function uploadAsset(filePath: string, operations: UploadOperation[
     }
   }
   return createHash("md5").update(file).digest("hex");
+}
+
+/** CSVを返すGETリクエスト(発行済みオファーコードの取得に使う)。 */
+export async function getCsv(path: string): Promise<string> {
+  const response = await authorizedFetch(path, "text/csv");
+  return response.text();
 }
 
 /** gzipバイナリ(Accept: application/a-gzip)を返すGETリクエスト。展開してTSV文字列を返す。 */

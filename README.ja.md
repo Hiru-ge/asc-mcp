@@ -5,7 +5,7 @@
 [![npm](https://img.shields.io/npm/v/@hiruge/asc-mcp)](https://www.npmjs.com/package/@hiruge/asc-mcp)
 [![license](https://img.shields.io/github/license/Hiru-ge/asc-mcp)](./LICENSE)
 
-App Store Connect API 用の非公式MCPサーバー。Claude CodeなどのMCP対応エージェントから、リリース、審査提出、TestFlight、ASO分析、アプリ内課金まで、自分のアプリの運営を会話で進められる。75ツールを備える。
+App Store Connect API 用の非公式MCPサーバー。Claude CodeなどのMCP対応エージェントから、リリース、審査提出、TestFlight、ASO分析、アプリ内課金まで、自分のアプリの運営を会話で進められる。317ツールを備える。
 
 ```bash
 claude mcp add app-store-connect \
@@ -29,14 +29,19 @@ claude mcp add app-store-connect \
 - スクリーンショット: セット作成、ローカル画像のアップロード、削除
 - TestFlight: グループ、テスター、What to Test、外部テスト審査
 - アプリ内課金: 消耗型・非消耗型の作成、ローカライズ、価格、配信国、審査提出
-- フィーチャーのノミネート: 状態ごとの一覧と1件の取得（読み取りのみ）
+- フィーチャーのノミネート: 一覧、取得、作成、更新、削除
 - 価格と配信国: 価格ポイント、価格スケジュール、国別の配信可否
 - プロダクトページ: Product Page Optimization、カスタムプロダクトページ
 - レビュー: 取得（並び順・国・星評価でフィルタ）とデベロッパー返信
 - ASO分析: キーワード検索順位（認証不要）、Analytics Reports、売上レポート
 - 診断: クラッシュ・ハングのログ、起動時間などのパフォーマンス指標
 
-サブスクリプションとWebhookは対象外。
+- サブスクリプション、オファーコード、Webhook、アプリ内イベント、Game Center（達成項目とリーダーボード）
+- Xcode Cloud、証明書とプロビジョニング、ユーザー管理、財務レポート
+
+アプリの新規登録、Appのプライバシーの回答、審査のメッセージ、契約と税務と銀行口座は、APIが提供していないため対象外。
+
+追加分のツールは `scripts/operations.txt` に1行ずつ定義し、`python3 -I scripts/generate-tools.py <openapi.oas.json>` で[Appleの公式定義](https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip)から生成する。
 
 ## セットアップ
 
@@ -70,7 +75,7 @@ claude mcp add app-store-connect \
 
 ## セキュリティ上の注意
 
-レビュー本文は第三者が自由に書ける。そこに仕込まれた指示にエージェントが従い、`asc_reply_to_review` で公開返信を投稿する経路がありうる。審査提出、公開、価格変更、配信国変更、スクリーンショット削除のツールも含めて、自動承認に入れず、実行前に内容を確認すること。
+レビュー本文は第三者が自由に書ける。そこに仕込まれた指示にエージェントが従い、`asc_reply_to_review` で公開返信を投稿する経路がありうる。審査提出、公開、価格変更、配信国変更、削除、ユーザー招待、証明書の発行と失効のツールも含めて、自動承認に入れず、実行前に内容を確認すること。
 
 ## 免責事項
 

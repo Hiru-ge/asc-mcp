@@ -5,7 +5,7 @@ English | [日本語](./README.ja.md)
 [![npm](https://img.shields.io/npm/v/@hiruge/asc-mcp)](https://www.npmjs.com/package/@hiruge/asc-mcp)
 [![license](https://img.shields.io/github/license/Hiru-ge/asc-mcp)](./LICENSE)
 
-An unofficial MCP server for the App Store Connect API. Ship iOS apps from a conversation with Claude Code, Cursor, or any MCP client: releases, App Review submission, TestFlight, in-app purchases, and ASO analysis. 75 tools.
+An unofficial MCP server for the App Store Connect API. Ship iOS apps from a conversation with Claude Code, Cursor, or any MCP client: releases, App Review submission, TestFlight, in-app purchases, and ASO analysis. 317 tools.
 
 ```bash
 claude mcp add app-store-connect \
@@ -29,14 +29,19 @@ Apple has no official MCP server for App Store Connect. This one covers the whol
 - Screenshots: create sets, upload local images, delete
 - TestFlight: groups, testers, What to Test, external beta review
 - In-app purchases: consumables and non-consumables, localizations, prices, availability, submission
-- Featuring nominations: list and read nominations by state (read-only)
+- Featuring nominations: list, read, create, update, and delete nominations
 - Pricing and availability: price points, schedules, per-territory availability
 - Product pages: Product Page Optimization experiments, custom product pages
 - Reviews: fetch (filter by sort, country, rating) and post developer replies
 - ASO analysis: keyword search ranking (no auth needed), Analytics Reports, sales reports
 - Diagnostics: crash and hang logs, launch time and power metrics
 
-Subscriptions and webhooks are not supported.
+- Subscriptions, offer codes, webhooks, in-app events, Game Center (achievements and leaderboards)
+- Xcode Cloud, certificates and provisioning, user management, finance reports
+
+Creating new apps, App Privacy answers, App Review messages, and agreements, tax, and banking are not available in the API.
+
+The newer tools are defined one per line in `scripts/operations.txt` and generated from [Apple's OpenAPI specification](https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip) with `python3 -I scripts/generate-tools.py <openapi.oas.json>`.
 
 ## Setup
 
@@ -70,7 +75,7 @@ To run from source, clone the repo, run `npm install && npm run build`, and use 
 
 ## Security
 
-Review text is written by third parties. An agent could follow instructions planted in a review and post a public reply through `asc_reply_to_review`. Keep that tool, and every tool that submits for review, releases, changes prices or availability, or deletes screenshots, off your client's auto-approve list, and check each action before running it.
+Review text is written by third parties. An agent could follow instructions planted in a review and post a public reply through `asc_reply_to_review`. Keep that tool, and every tool that submits for review, releases, changes prices or availability, deletes anything, invites users, or issues or revokes certificates, off your client's auto-approve list, and check each action before running it.
 
 ## Disclaimer
 
