@@ -33,7 +33,8 @@ export function registerDiagnosticTools(server: McpServer): void {
           "filter[deviceType]": deviceType,
           "filter[platform]": platform,
         });
-        return textResult(await getJson<unknown>(path));
+        // このエンドポイントだけは専用のAcceptヘッダーを要求する
+        return textResult(await getJson<unknown>(path, "application/vnd.apple.xcode-metrics+json"));
       } catch (error) {
         return { isError: true, content: [{ type: "text", text: formatToolError(error) }] };
       }

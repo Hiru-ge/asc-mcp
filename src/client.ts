@@ -104,8 +104,8 @@ async function authorizedFetch(path: string, accept: string, options?: { method?
 }
 
 /** JSON:APIレスポンスを返すGETリクエスト。path はベースURLからの相対パス、または links.next のフルURL。 */
-export async function getJson<T = unknown>(path: string): Promise<T> {
-  const response = await authorizedFetch(path, "application/json");
+export async function getJson<T = unknown>(path: string, accept = "application/json"): Promise<T> {
+  const response = await authorizedFetch(path, accept);
   return (await response.json()) as T;
 }
 

@@ -24,7 +24,7 @@ export function registerProductPageTools(server: McpServer): void {
     async ({ versionId, limit, nextUrl }) => {
       try {
         const path = buildListPath(
-          `/v2/appStoreVersions/${encodeURIComponent(versionId)}/appStoreVersionExperiments`,
+          `/v1/appStoreVersions/${encodeURIComponent(versionId)}/appStoreVersionExperimentsV2`,
           { limit },
           nextUrl
         );
