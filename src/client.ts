@@ -73,6 +73,10 @@ function rethrowWithTimeoutContext(error: unknown): never {
 async function authorizedFetch(path: string, accept: string, options?: { method?: string; body?: unknown }): Promise<Response> {
   const token = await getAccessToken();
   const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+  // nextUrlは呼び出し側から渡るため、JWTをApple以外へ送らないようにする
+  if (new URL(url).origin !== API_BASE_URL) {
+    throw new Error("App Store Connect API以外のURLにはリクエストできません。");
+  }
   const method = options?.method ?? "GET";
   const hasBody = options?.body !== undefined;
 
