@@ -9,7 +9,7 @@ import { z } from "zod";
 import { formatToolError, getJson, GUNZIP_MAX_OUTPUT_LENGTH, postJson, REQUEST_TIMEOUT_MS } from "../client.js";
 import { limitField, nextUrlField } from "../schemas/common.js";
 import { buildListPath, fetchAndFlattenList } from "../services/list.js";
-import { parseAnalyticsSegments } from "../services/tsv.js";
+import { aggregateRows, mergeInstancesByDate, parseAnalyticsRows, previewRows } from "../services/tsv.js";
 import type { JsonApiListResponse, JsonApiResource, JsonApiSingleResponse } from "../types.js";
 
 enum AnalyticsReportCategory {
@@ -230,6 +230,28 @@ const GetDataInputSchema = z
       .regex(/^\d{4}-\d{2}-\d{2}$/)
       .optional()
       .describe("Processing date (YYYY-MM-DD) of the instance to fetch. If omitted, the latest instance is used."),
+    startDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional()
+      .describe("First day of the period (matches the Date column). Reads every instance covering the period."),
+    endDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional()
+      .describe("Last day of the period (matches the Date column). Only used with startDate."),
+    groupBy: z
+      .array(z.string().min(1))
+      .min(1)
+      .optional()
+      .describe(
+        "Column names to aggregate by, e.g. ['Source Type'] or ['Source Type', 'Source Info']. Returns totals over all rows instead of a row preview."
+      ),
+    sumColumn: z.string().min(1).default("Counts").describe("Numeric column summed when groupBy is set."),
+    filters: z
+      .record(z.string())
+      .optional()
+      .describe("Keep only rows whose columns equal these values, e.g. {\"Event\": \"Page view\"}."),
   })
   .strict();
 
@@ -290,33 +312,55 @@ async function fetchSegmentText(url: string): Promise<string> {
   return gunzipSync(buffer, { maxOutputLength: GUNZIP_MAX_OUTPUT_LENGTH }).toString("utf8");
 }
 
+/** 期間指定時に一度に読むインスタンス数の上限。 */
+const MAX_INSTANCES = 100;
+
+/** startDate以降に処理されたインスタンスを列挙する。endDate後の訂正も拾うため上限日は設けない。 */
+async function listInstancesSince(
+  reportId: string,
+  granularity: string,
+  startDate: string
+): Promise<JsonApiResource<AnalyticsReportInstanceAttributes>[]> {
+  const found: JsonApiResource<AnalyticsReportInstanceAttributes>[] = [];
+  let path: string | undefined =
+    `/v1/analyticsReports/${encodeURIComponent(reportId)}/instances?filter[granularity]=${granularity}&limit=200`;
+  while (path) {
+    const response: JsonApiListResponse<AnalyticsReportInstanceAttributes> = await getJson(path);
+    found.push(...response.data.filter((i) => (i.attributes?.processingDate ?? "") >= startDate));
+    path = response.links?.next;
+  }
+  if (found.length === 0) {
+    throw new Error("指定した期間のレポートインスタンスがありません。");
+  }
+  if (found.length > MAX_INSTANCES) {
+    throw new Error(`対象インスタンスが${found.length}件あります。startDateを新しくするか、WEEKLY/MONTHLYを指定してください。`);
+  }
+  return found;
+}
+
+async function fetchInstanceRows(instanceId: string): Promise<Record<string, string>[]> {
+  const rows: Record<string, string>[] = [];
+  let path: string | undefined = `/v1/analyticsReportInstances/${encodeURIComponent(instanceId)}/segments`;
+  while (path) {
+    const response: JsonApiListResponse<AnalyticsReportSegmentAttributes> = await getJson(path);
+    for (const segment of response.data) {
+      if (!segment.attributes?.url) continue;
+      for (const row of parseAnalyticsRows([await fetchSegmentText(segment.attributes.url)])) rows.push(row);
+    }
+    path = response.links?.next;
+  }
+  return rows;
+}
+
 export function registerGetAnalyticsReportDataTool(server: McpServer): void {
   server.registerTool(
     "asc_get_analytics_report_data",
     {
       title: "Get Analytics Report Data",
-      description: `Fetch the data of an analytics report: resolves the latest (or specified) report instance, downloads and decompresses its segments, and returns a preview of the combined rows.
+      description: `Read an analytics report. To answer "where do users come from", use the App Store Discovery and Engagement or App Downloads report with groupBy ["Source Type"] (Detailed variants also have "Source Info": referrer app or domain).
 
-Args:
-  - reportId (string, required): The analytics report ID returned by asc_list_analytics_reports
-  - granularity (string): "DAILY" (default) | "WEEKLY" | "MONTHLY"
-  - processingDate (string, optional): YYYY-MM-DD. If omitted, the latest available instance is used.
-
-Returns:
-  {
-    "reportId": string,
-    "instanceId": string,
-    "processingDate": string,     // YYYY-MM-DD
-    "granularity": string,
-    "segmentCount": number,
-    "totalRows": number,          // total number of data rows across all segments
-    "returnedRows": number,       // number of rows included in this response (max 50)
-    "truncated": boolean,         // true if totalRows > returnedRows
-    "rows": [ { <column>: <value>, ... } ]
-  }
-
-Error Handling:
-  - Returns an error if no report instance matches the given granularity/processingDate (report may not be generated yet; can take up to 48 hours after the ONGOING request was created)`,
+Without startDate, reads one instance (the latest, or processingDate). With startDate/endDate, reads all instances covering the period and, per Date, keeps only the newest instance's rows to avoid double counting.
+Without groupBy, returns the first 50 rows. With groupBy, returns sumColumn totals over all rows. Do not sum "Unique Counts" across days (the same user is counted repeatedly).`,
       inputSchema: GetDataInputSchema,
       annotations: {
         readOnlyHint: true,
@@ -327,34 +371,39 @@ Error Handling:
     },
     async (params: GetDataInput) => {
       try {
-        const instance = await selectReportInstance(params.reportId, params.granularity, params.processingDate);
-        const instanceId = instance.id;
-        const processingDate = instance.attributes?.processingDate ?? "";
+        const instances = params.startDate
+          ? await listInstancesSince(params.reportId, params.granularity, params.startDate)
+          : [await selectReportInstance(params.reportId, params.granularity, params.processingDate)];
 
-        const segmentsResponse = await getJson<JsonApiListResponse<AnalyticsReportSegmentAttributes>>(
-          `/v1/analyticsReportInstances/${encodeURIComponent(instanceId)}/segments`
-        );
-        const segmentUrls = segmentsResponse.data
-          .map((s) => s.attributes?.url)
-          .filter((url): url is string => Boolean(url));
-
-        if (segmentUrls.length === 0) {
-          throw new Error("このレポートインスタンスにはダウンロード可能なセグメントがありません。");
+        const loaded = [];
+        for (const instance of instances) {
+          loaded.push({
+            processingDate: instance.attributes?.processingDate ?? "",
+            rows: await fetchInstanceRows(instance.id),
+          });
+        }
+        let rows = params.startDate ? mergeInstancesByDate(loaded, params.startDate, params.endDate) : loaded[0].rows;
+        for (const [column, value] of Object.entries(params.filters ?? {})) {
+          rows = rows.filter((row) => row[column] === value);
         }
 
-        const segmentTexts = await Promise.all(segmentUrls.map(fetchSegmentText));
-        const { rows, totalRows } = parseAnalyticsSegments(segmentTexts);
-
-        const output = {
+        const base = {
           reportId: params.reportId,
-          instanceId,
-          processingDate,
           granularity: params.granularity,
-          segmentCount: segmentUrls.length,
-          totalRows,
-          returnedRows: rows.length,
-          truncated: totalRows > rows.length,
-          rows,
+          instanceCount: instances.length,
+          processingDates: loaded.map((i) => i.processingDate).sort(),
+          totalRows: rows.length,
+        };
+        if (params.groupBy) {
+          const groups = aggregateRows(rows, params.groupBy, params.sumColumn);
+          return { content: [{ type: "text", text: JSON.stringify({ ...base, groups }, null, 2) }] };
+        }
+        const preview = previewRows(rows);
+        const output = {
+          ...base,
+          returnedRows: preview.rows.length,
+          truncated: preview.totalRows > preview.rows.length,
+          rows: preview.rows,
         };
         return { content: [{ type: "text", text: JSON.stringify(output, null, 2) }] };
       } catch (error) {

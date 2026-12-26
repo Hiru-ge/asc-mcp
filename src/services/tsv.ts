@@ -74,11 +74,10 @@ export function parseTsvPreview(tsv: string): ParsedTsv {
 }
 
 /**
- * Analytics Reportsの複数セグメント(それぞれ独立したヘッダ付きCSV/TSV)を1つの表に結合してパースする。
+ * Analytics Reportsの複数セグメント(それぞれ独立したヘッダ付きCSV/TSV)を1つの表に結合して全行を返す。
  * 区切り文字は先頭セグメントの1行目にタブが含まれるかで判定する(含まれればTSV、なければCSV)。
- * 行数が多い場合は先頭50行のみ返す。
  */
-export function parseAnalyticsSegments(segmentTexts: string[]): ParsedTsv {
+export function parseAnalyticsRows(segmentTexts: string[]): Record<string, string>[] {
   let headers: string[] = [];
   let delimiter = "\t";
   const dataLines: string[] = [];
@@ -98,7 +97,7 @@ export function parseAnalyticsSegments(segmentTexts: string[]): ParsedTsv {
     }
   });
 
-  const rows = dataLines.slice(0, TSV_PREVIEW_ROW_LIMIT).map((line) => {
+  return dataLines.map((line) => {
     const cells = splitLine(line, delimiter);
     const row: Record<string, string> = {};
     headers.forEach((header, index) => {
@@ -106,6 +105,63 @@ export function parseAnalyticsSegments(segmentTexts: string[]): ParsedTsv {
     });
     return row;
   });
+}
 
-  return { rows, totalRows: dataLines.length };
+/** 全行の先頭50行と総行数を返す。 */
+export function previewRows(rows: Record<string, string>[]): ParsedTsv {
+  return { rows: rows.slice(0, TSV_PREVIEW_ROW_LIMIT), totalRows: rows.length };
+}
+
+/**
+ * 期間内の行だけを残し、同じDateはprocessingDateが新しいインスタンスの行だけを採用する。
+ * Appleは新しいインスタンスが過去日のレコードを上書きする方式のため、足し合わせると二重計上になる。
+ */
+export function mergeInstancesByDate(
+  instances: Array<{ processingDate: string; rows: Record<string, string>[] }>,
+  startDate?: string,
+  endDate?: string
+): Record<string, string>[] {
+  const takenDates = new Set<string>();
+  const merged: Record<string, string>[] = [];
+  const newestFirst = [...instances].sort((a, b) => b.processingDate.localeCompare(a.processingDate));
+  for (const instance of newestFirst) {
+    const dates = new Set<string>();
+    for (const row of instance.rows) {
+      const date = row["Date"] ?? "";
+      if (takenDates.has(date)) continue;
+      if ((startDate && date < startDate) || (endDate && date > endDate)) continue;
+      merged.push(row);
+      dates.add(date);
+    }
+    dates.forEach((date) => takenDates.add(date));
+  }
+  return merged;
+}
+
+/** 指定列の値の組ごとに、sumColumnを合計する。合計の大きい順に返す。 */
+export function aggregateRows(
+  rows: Record<string, string>[],
+  groupBy: string[],
+  sumColumn: string
+): Array<Record<string, string | number>> {
+  if (rows.length === 0) return [];
+  const columns = Object.keys(rows[0]);
+  const missing = [...groupBy, sumColumn].filter((column) => !columns.includes(column));
+  if (missing.length > 0) {
+    throw new Error(`列がありません: ${missing.join(", ")}。使える列: ${columns.join(", ")}`);
+  }
+  const groups = new Map<string, { values: string[]; total: number }>();
+  for (const row of rows) {
+    const values = groupBy.map((column) => row[column] ?? "");
+    const key = JSON.stringify(values);
+    const group = groups.get(key) ?? { values, total: 0 };
+    group.total += Number(row[sumColumn]) || 0;
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .sort((a, b) => b.total - a.total)
+    .map(({ values, total }) => ({
+      ...Object.fromEntries(groupBy.map((column, index) => [column, values[index]])),
+      [sumColumn]: total,
+    }));
 }
