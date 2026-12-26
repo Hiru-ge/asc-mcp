@@ -36,6 +36,7 @@ import { registerProductPageTools } from "./tools/product-pages.js";
 import { registerDiagnosticTools } from "./tools/diagnostics.js";
 import { registerInAppPurchaseTools } from "./tools/in-app-purchases.js";
 import { registerNominationTools } from "./tools/nominations.js";
+import { registerFinanceReportTool } from "./tools/finance-report.js";
 
 const require = createRequire(import.meta.url);
 const { version } = require("../package.json") as { version: string };
@@ -70,6 +71,7 @@ registerProductPageTools(server);
 registerDiagnosticTools(server);
 registerInAppPurchaseTools(server);
 registerNominationTools(server);
+registerFinanceReportTool(server);
 
 async function main(): Promise<void> {
   const transport = new StdioServerTransport();
