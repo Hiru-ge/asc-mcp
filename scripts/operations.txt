@@ -184,6 +184,8 @@ upload_game_center_leaderboard_set_image POST /v2/gameCenterLeaderboardSetImages
 delete_game_center_leaderboard_set_image DELETE /v2/gameCenterLeaderboardSetImages/{id} d
 add_leaderboards_to_game_center_set POST /v2/gameCenterLeaderboardSets/{id}/relationships/gameCenterLeaderboards
 remove_leaderboards_from_game_center_set DELETE /v2/gameCenterLeaderboardSets/{id}/relationships/gameCenterLeaderboards d
+# analytics (過去分はaccessType=ONE_TIME_SNAPSHOTで申し込む)
+create_analytics_report_request POST /v1/analyticsReportRequests
 # Xcode Cloud
 list_ci_products GET /v1/ciProducts
 list_ci_workflows GET /v1/ciProducts/{id}/workflows

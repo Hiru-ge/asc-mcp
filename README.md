@@ -5,7 +5,7 @@ English | [日本語](./README.ja.md)
 [![npm](https://img.shields.io/npm/v/@hiruge/asc-mcp)](https://www.npmjs.com/package/@hiruge/asc-mcp)
 [![license](https://img.shields.io/github/license/Hiru-ge/asc-mcp)](./LICENSE)
 
-An unofficial MCP server for the App Store Connect API. Ship iOS apps from a conversation with Claude Code, Cursor, or any MCP client: releases, App Review submission, TestFlight, in-app purchases, and ASO analysis. 317 tools.
+An unofficial MCP server for the App Store Connect API. Ship iOS apps from a conversation with Claude Code, Cursor, or any MCP client: releases, App Review submission, TestFlight, in-app purchases, and ASO analysis. 318 tools.
 
 ```bash
 claude mcp add app-store-connect \
