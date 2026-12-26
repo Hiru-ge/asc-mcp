@@ -46,7 +46,7 @@ type RequestInput = z.infer<typeof RequestInputSchema>;
 
 async function ensureAnalyticsReportRequest(appId: string): Promise<{ requestId: string; created: boolean }> {
   const existing = await getJson<JsonApiListResponse<AnalyticsReportRequestAttributes>>(
-    `/v1/analyticsReportRequests?filter[app]=${encodeURIComponent(appId)}`
+    `/v1/apps/${encodeURIComponent(appId)}/analyticsReportRequests`
   );
   const ongoing = existing.data.find((r) => r.attributes?.accessType === ONGOING_ACCESS_TYPE);
   if (ongoing) {
